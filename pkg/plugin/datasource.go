@@ -1122,6 +1122,15 @@ func prepareFrames(frame *data.Frame, qm ArcQuery) data.Frames {
 	// Handle long format time series — convert to wide for compatibility with all
 	// Grafana versions (including < v8) and existing dashboards/alerts.
 	if schema.Type == data.TimeSeriesTypeLong {
+		// LongToWide refuses a frame with no rows, and returning it as long
+		// makes panels show "Long data must be converted to wide". Return the
+		// frame without fields, as Grafana's SQL datasources do, so panels and
+		// alert rules see "No data". Meta keeps the query and any notices.
+		if frame.Rows() == 0 {
+			frame.Fields = []*data.Field{}
+			return data.Frames{frame}
+		}
+
 		frame.Meta.Type = data.FrameTypeTimeSeriesLong
 
 		log.DefaultLogger.Debug("Detected long format time series",
