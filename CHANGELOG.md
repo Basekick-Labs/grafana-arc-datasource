@@ -76,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   behaviour.
 
 ### Fixed
+- A time series query with a label column that matches no rows now shows "No
+  data" instead of "Long data must be converted to wide".
 - With `HTTP_PROXY` / `HTTPS_PROXY` set, the datasource no longer reaches
   addresses its URL policy forbids. The policy was applied only to the
   connection the plugin opens itself, which behind a proxy is the proxy, so a
